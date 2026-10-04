@@ -1,14 +1,19 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-const isPublicRoute = createRouteMatcher([
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-]);
+const PUBLIC_PATHS = ["/sign-in", "/sign-up"];
 
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
-    await auth.protect();
+  const { pathname } = new URL(request.url);
+
+  // Public routes: sign-in / sign-up and Clerk's internal task routes that the
+  // <SignIn /> and <SignUp /> components mount themselves.
+  if (
+    PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  ) {
+    return;
   }
+
+  await auth.protect();
 });
 
 export const config = {

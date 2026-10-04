@@ -28,7 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider>
+        <ClerkProvider
+          taskUrls={{
+            'choose-organization': '/session-tasks/choose-organization',
+          }}
+        >
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
