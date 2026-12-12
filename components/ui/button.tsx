@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -39,19 +40,46 @@ const buttonVariants = cva(
   }
 )
 
+interface ButtonProps
+  extends ButtonPrimitive.Props,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+}
+
 function Button({
   className,
   variant = "default",
   size = "default",
+  asChild,
+  render,
+  children,
+  nativeButton,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
+  // Support asChild for Base UI by forwarding a single child element to render
+  const renderProp =
+    asChild && React.isValidElement(children) ? children : render
+  const finalChildren =
+    asChild && React.isValidElement(children) ? undefined : children
+
+  // If a custom non-<button> element is being rendered (such as <a>, <Link>, <div>),
+  // default nativeButton to false so Base UI doesn't expect a native <button>
+  const isNonButton =
+    React.isValidElement(renderProp) && renderProp.type !== "button"
+  const resolvedNativeButton = nativeButton ?? (isNonButton ? false : undefined)
+
   return (
     <ButtonPrimitive
       data-slot="button"
+      render={renderProp}
+      nativeButton={resolvedNativeButton}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {finalChildren}
+    </ButtonPrimitive>
   )
 }
 
 export { Button, buttonVariants }
+export type { ButtonProps }
