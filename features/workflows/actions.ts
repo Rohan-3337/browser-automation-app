@@ -12,10 +12,14 @@ import { WorkflowGraph } from "@/lib/db/schema"
 import { runWorkflowTask } from "./tasks/run-workflow"
 
 export async function createWorkflowAction(name: string) {
-  const { orgId } = await auth()
+  const { orgId, has } = await auth()
 
   if (!orgId) {
     throw new Error("No active organization")
+  }
+
+  if (!has({ plan: "org:pro" })) {
+    throw new Error("The Pro plan is required to create workflows")
   }
 
   const workflow = await createWorkflow(orgId, name)

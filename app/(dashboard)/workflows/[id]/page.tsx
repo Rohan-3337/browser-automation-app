@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server"
+import { auth as triggerAuth } from "@trigger.dev/sdk"
 import { notFound } from "next/navigation"
 import { ReactFlowProvider } from "@xyflow/react"
 
@@ -21,6 +22,10 @@ export default async function Page({
 
   if (!workflow) notFound()
 
+  const publicAccessToken = await triggerAuth.createPublicToken({
+    scopes: { read: { tags: [`workflow:${id}`] } },
+  })
+
   // Update room metadata only - organizationId is set during room creation
   // and cannot be changed via updateRoom()
   await liveblocks.updateRoom(id, {
@@ -34,7 +39,7 @@ export default async function Page({
   return (
     <Room roomId={id}>
       <ReactFlowProvider>
-        <WorkflowShell workflowId={id} />
+        <WorkflowShell workflowId={id} publicAccessToken={publicAccessToken} />
       </ReactFlowProvider>
     </Room>
   )

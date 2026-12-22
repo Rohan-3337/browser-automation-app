@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useReactFlow, useStore } from "@xyflow/react"
-import { MoreHorizontal, Play, Trash2 } from "lucide-react"
+import { LockKeyhole, MoreHorizontal, Play, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label"
 import { ResizablePanel } from "@/components/ui/resizable"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { cn } from "@/lib/utils"
+import { NodeIcon } from "./node-icon"
 
 import { deleteWorkflowAction, runWorkflowAction } from "@/features/workflows/actions"
 import {
@@ -36,6 +36,8 @@ import {
   type StepNodeType,
 } from "@/features/workflows/nodes/node-registry"
 import { ValidateGraph } from "../lib/validate-graph"
+import { useUpstreamConnections } from "../hooks/use-upstream-connections"
+import { useProUpgrade } from "../hooks/use-pro-upgrade"
 
 // This file builds up to the RightSidebar component exported at the bottom: a
 // header with workflow actions (delete, run), then two tabs — a Toolbar for
@@ -45,23 +47,6 @@ import { ValidateGraph } from "../lib/validate-graph"
 // ---------------------------------------------------------------------------
 // Shared pieces — used by both the Toolbar and the Editor.
 // ---------------------------------------------------------------------------
-
-// The accent-colored icon chip, mirroring the node on the canvas.
-function NodeIcon({ type, className }: { type: NodeType; className?: string }) {
-  const def = nodeRegistry[type]
-  const Icon = def.icon
-  return (
-    <span
-      className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-md",
-        def.accent,
-        className
-      )}
-    >
-      <Icon className="size-3.5" />
-    </span>
-  )
-}
 
 // A titled, scrollable panel. Each tab renders its content inside one.
 function Section({
@@ -94,10 +79,12 @@ function Field({
   field,
   value,
   onChange,
+  onFocus,
 }: {
   field: NodeField
   value: string
   onChange: (value: string) => void
+  onFocus?: () => void
 }) {
   if (field.multiline) {
     return (
@@ -106,6 +93,7 @@ function Field({
         value={value}
         placeholder={field.placeholder}
         onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
       />
     )
   }
@@ -113,9 +101,11 @@ function Field({
   return (
     <Input
       id={field.key}
+      type={field.inputType}
       value={value}
       placeholder={field.placeholder}
       onChange={(e) => onChange(e.target.value)}
+      onFocus={onFocus}
     />
   )
 }
@@ -123,6 +113,8 @@ function Field({
 // The Editor tab: one input per field on the selected node, or an empty state.
 function Inspector({ node }: { node: StepNodeType | undefined }) {
   const { updateNodeData } = useReactFlow<StepNodeType>()
+  const upstreamOutputs = useUpstreamConnections(node)
+  const [lastFocusedField, setLastFocusedField] = useState<string | null>(null)
 
   if (!node) {
     return (
@@ -134,6 +126,18 @@ function Inspector({ node }: { node: StepNodeType | undefined }) {
 
   const { type, title, values } = node.data
   const def: NodeDefinition = nodeRegistry[type]
+
+  const handleTokenClick = (token: string) => {
+    const targetField = lastFocusedField ?? def.fields[0]?.key
+    if (!targetField) return
+
+    updateNodeData(node.id, {
+      values: {
+        ...values,
+        [targetField]: values[targetField] ? `${values[targetField]} ${token}` : token,
+      },
+    })
+  }
 
   return (
     <Section title={title} icon={<NodeIcon type={type} />}>
@@ -155,9 +159,31 @@ function Inspector({ node }: { node: StepNodeType | undefined }) {
                     values: { ...values, [field.key]: value },
                   })
                 }}
+                onFocus={() => setLastFocusedField(field.key)}
               />
             </div>
           ))
+        )}
+
+        {/* Connections section - shows upstream outputs as clickable chips */}
+        {upstreamOutputs.length > 0 && (
+          <div className="flex flex-col gap-2 border-t border-border pt-3">
+            <Label className="text-xs font-medium text-muted-foreground">Connections</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {upstreamOutputs.map((output) => (
+                <Button
+                  key={`${output.nodeId}.${output.path}`}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleTokenClick(output.token)}
+                  className="gap-1.5 px-2 py-1 h-auto min-h-0 justify-start"
+                >
+                  <NodeIcon type={output.nodeType} className="size-4 shrink-0" />
+                  <span className="text-xs truncate max-w-35">{output.label}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </Section>
@@ -182,6 +208,7 @@ function Palette() {
   const { getNodes, getViewport, addNodes } = useReactFlow<StepNodeType>()
   const width = useStore((s) => s.width)
   const height = useStore((s) => s.height)
+  const { isPro, isLoaded, upgrade } = useProUpgrade()
 
   const add = (type: NodeType) => {
     const def = nodeRegistry[type]
@@ -227,17 +254,30 @@ function Palette() {
             <AccordionContent className="flex flex-col gap-0.5">
               {definitions
                 .filter((def) => def.kind === section.kind)
-                .map((def) => (
-                  <Button
-                    key={def.type}
-                    variant="ghost"
-                    onClick={() => add(def.type as NodeType)}
-                    className="justify-start gap-2.5 px-1.5 text-xs"
-                  >
-                    <NodeIcon type={def.type as NodeType} />
-                    {def.label}
-                  </Button>
-                ))}
+                .map((def) => {
+                  const isAgent = def.type === "agent"
+                  const locked = isAgent && isLoaded && !isPro
+                  return (
+                    <Button
+                      key={def.type}
+                      variant="ghost"
+                      disabled={isAgent && !isLoaded}
+                      onClick={() => {
+                        if (isAgent && !isLoaded) return
+                        if (locked) upgrade()
+                        else add(def.type as NodeType)
+                      }}
+                      className="justify-start gap-2.5 px-1.5 text-xs"
+                      aria-label={locked ? `${def.label} (Pro plan required)` : def.label}
+                    >
+                      <NodeIcon type={def.type as NodeType} />
+                      <span>{def.label}</span>
+                      {def.type === "agent" && !isPro && (
+                        <LockKeyhole className="ml-auto size-3.5 text-muted-foreground" aria-hidden="true" />
+                      )}
+                    </Button>
+                  )
+                })}
             </AccordionContent>
           </AccordionItem>
         ))}
@@ -285,7 +325,7 @@ function ActionsMenu({ workflowId }: { workflowId: string }) {
       <DropdownMenuTrigger className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <MoreHorizontal className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="bottom" className="w-auto min-w-[200px]">
+      <DropdownMenuContent align="end" side="bottom" className="w-auto min-w-50">
         <DropdownMenuItem
           variant="destructive"
           disabled={isPending}
@@ -322,9 +362,17 @@ function RunButton({workflowId}:{workflowId:string}) {
           toast.error(problems[0]);
           return;
         }
-        startTransition(async()=>{
-          await runWorkflowAction({id:workflowId,graph});
-
+        startTransition(async () => {
+          const toastId = toast.loading("Starting workflow...")
+          try {
+            await runWorkflowAction({ id: workflowId, graph })
+            toast.success("Workflow run queued", { id: toastId })
+          } catch (error) {
+            toast.error(
+              error instanceof Error ? error.message : "Failed to start workflow",
+              { id: toastId }
+            )
+          }
         })
       }}
     >

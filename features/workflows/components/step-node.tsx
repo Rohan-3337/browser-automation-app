@@ -5,13 +5,19 @@ import {
   nodeRegistry,
   type StepNodeType,
 } from "@/features/workflows/nodes/node-registry"
+import { useLatestRunSteps } from "@/features/workflows/components/workflow-runs-provider"
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
-function StepNodeComponent({ data, selected }: NodeProps<StepNodeType>) {
+function StepNodeComponent({ id, data, selected }: NodeProps<StepNodeType>) {
+  const { steps, isLive } = useLatestRunSteps()
   const { type, kind, title, values } = data
   const def = nodeRegistry[type]
   const Icon = def.icon
   const fields = def.fields.filter((field) => values[field.key])
+  const nodeStatus = steps?.find((step) => step.nodeId === id)?.status
+  const isRunning = isLive && nodeStatus === "running"
+  const hasFailed = nodeStatus === "failed"
 
   // A trigger starts the flow and takes no input, so it has no target handle.
   const hasTarget = kind !== "trigger"
@@ -19,9 +25,16 @@ function StepNodeComponent({ data, selected }: NodeProps<StepNodeType>) {
   return (
     <div
       className={cn(
-        "min-w-50 max-w-80 rounded-(--radius) border-2 border-border bg-card text-card-foreground",
+        "min-w-50 max-w-80 rounded-lg border-2 bg-card text-card-foreground",
         selected && "ring-2 ring-ring ring-offset-2 ring-offset-background"
       )}
+      style={{
+        borderColor: hasFailed
+          ? "var(--destructive)"
+          : isRunning
+            ? "#3b82f6"
+            : "var(--border)",
+      }}
     >
       {hasTarget && (
         <Handle
@@ -39,7 +52,7 @@ function StepNodeComponent({ data, selected }: NodeProps<StepNodeType>) {
             def.accent
           )}
         >
-          <Icon className="size-4" />
+          {isRunning ? <Spinner className="size-4" /> : <Icon className="size-4" />}
         </div>
         <span className="text-sm font-semibold">{title}</span>
       </div>

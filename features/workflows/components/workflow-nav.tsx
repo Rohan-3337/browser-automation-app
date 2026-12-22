@@ -23,6 +23,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import type { Workflow } from "@/lib/db/schema"
+import { useProUpgrade } from "@/features/workflows/hooks/use-pro-upgrade"
 
 interface WorkflowNavProps {
   workflows: Workflow[]
@@ -33,8 +34,15 @@ export function WorkflowNav({ workflows, onCreateWorkflow }: WorkflowNavProps) {
   const { state } = useSidebar()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
+  const { isPro, isLoaded, upgrade } = useProUpgrade()
 
   const handleCreateWorkflow = () => {
+    if (!isLoaded) return
+    if (!isPro) {
+      upgrade()
+      return
+    }
+
     startTransition(async () => {
       await onCreateWorkflow(generateSlug())
     })
@@ -71,7 +79,7 @@ export function WorkflowNav({ workflows, onCreateWorkflow }: WorkflowNavProps) {
                     <SidebarMenuItem>
                       <SidebarMenuButton
                         onClick={handleCreateWorkflow}
-                        disabled={isPending}
+                        disabled={isPending || !isLoaded}
                       >
                         <PlusIcon />
                         <span>New workflow</span>
@@ -95,7 +103,7 @@ export function WorkflowNav({ workflows, onCreateWorkflow }: WorkflowNavProps) {
       <SidebarGroupAction
         title="New workflow"
         onClick={handleCreateWorkflow}
-        disabled={isPending}
+        disabled={isPending || !isLoaded}
       >
         <PlusIcon />
         <span className="sr-only">New workflow</span>

@@ -1,6 +1,8 @@
 'use client'
 
 import { AlertCircle } from "lucide-react"
+import { useEffect } from "react"
+import * as Sentry from "@sentry/nextjs"
 
 import {
   Empty,
@@ -19,6 +21,10 @@ export default function WorkflowError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  useEffect(() => {
+    Sentry.captureException(error)
+  }, [error])
+
   return (
     <div className="flex flex-1 items-center justify-center p-4 sm:p-6">
       <Empty className="border-0">

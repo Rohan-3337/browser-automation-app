@@ -1,77 +1,84 @@
 {
-  "version": 1,
   "skills": {
     "clerk": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "392bdd51fd439b2094eedb7250a045fb3e0d2acf3e8eebdd8f364e5ad27a3077",
       "skillPath": "skills/core/clerk/SKILL.md",
-      "computedHash": "31dde2e1c88bfc2af5a1c783eec6d64aaf554ed3bc71ad463b812f6b58c9de41"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-backend-api": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "63e9c6c17b1238d93f0b3c293cc095bd186188286477909f69f576dec2be5571",
       "skillPath": "skills/core/clerk-backend-api/SKILL.md",
-      "computedHash": "cbcad1341a7d32fed789abe864c829f27a2858dc8ba68b92254e9beb53467148"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-billing": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "e56c23613e85357c6a819de3bac5f8dc34f97708b584c6d8b0929b9b9b8700d6",
       "skillPath": "skills/features/clerk-billing/SKILL.md",
-      "computedHash": "1fe1ae5b6980f1af146cdcc15978ca1514e6773b563643ef53af9d8725355019"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-cli": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "608744ca13098c489cb03d7b9ed3a59b9588fd5df0829ef22af7cab27b2345d0",
       "skillPath": "skills/core/clerk-cli/SKILL.md",
-      "computedHash": "4f5cb566f15639b0a3f58b2b2afea01583a1956e000d11f10be37484aac1ae87"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-custom-ui": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "422554841737fa7d5e3f0014da7a41ac2ea536b634a001440bd71c4fde3942ae",
       "skillPath": "skills/core/clerk-custom-ui/SKILL.md",
-      "computedHash": "d40d6723aabaa70b071f1a004b6d3ab12facf6522c0ea6218848c5bab6b4a8f5"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-nextjs-patterns": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "621f899fd34c16e18550a2799f2d32ced6aafe8e477e797116a3fd24518378f0",
       "skillPath": "skills/frameworks/clerk-nextjs-patterns/SKILL.md",
-      "computedHash": "cdcb9f08d567058fca7563ad8c67a4a2a2f3b9f286294e1caeb1ea5407dfebc6"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-orgs": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "012b3cc30a8d9737a203081bf8b595e8927e412a1d2f4605f3e8815ee354cf00",
       "skillPath": "skills/features/clerk-orgs/SKILL.md",
-      "computedHash": "9a0b1a6610d55eac087b6464c693a840d9f353add3b2e1e2e4693c28bcd1e7dd"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "clerk-setup": {
-      "source": "clerk/skills",
-      "sourceType": "github",
+      "computedHash": "7d34daf1436a1b346db468eafb3683eedb3aa6bc36ba590699d332bb17e10185",
       "skillPath": "skills/core/clerk-setup/SKILL.md",
-      "computedHash": "e3b4fd14db6374765cd25faa6a19616e4f4563d99b7011c006bff481bc31c5a1"
+      "source": "clerk/skills",
+      "sourceType": "github"
     },
     "liveblocks-best-practices": {
-      "source": "liveblocks/skills",
-      "sourceType": "github",
+      "computedHash": "30e1ab5b88fa6fb183203ed7580b3f74057c480f66514416e7e2d9c62947feba",
       "skillPath": "skills/liveblocks-best-practices/SKILL.md",
-      "computedHash": "df4f54f66e81c580d25c5fee989768368837df694ab63c0f4a0fd70500cd16af"
+      "source": "liveblocks/skills",
+      "sourceType": "github"
     },
     "neon": {
-      "source": "neondatabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "3ec3cc5a2ebba098bbc77ef4e6b311d883a169cad39393a822b5254a967c247f",
       "skillPath": "skills/neon/SKILL.md",
-      "computedHash": "d684e62509ddab4e39743186875fa8344e115dcf10db07d8b251cdd4af02bede"
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
     },
     "neon-postgres": {
-      "source": "neondatabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/neon-postgres/SKILL.md",
-      "computedHash": "2e367b4b436500b7d28aba2b4318b1a2a4f7bacd94f1c045ba62751b95b578fe"
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
+    },
+    "resend": {
+      "commit": "5ac4f42e1b50a6f507c77195c36c1cbde0484725",
+      "computedHash": "ee35dbcef6360f260ed46d15d1a105de966b256d687bdb024b0e168d94fa0532",
+      "skillPath": "skills/resend/SKILL.md",
+      "source": "resend/resend-skills",
+      "sourceType": "github"
     },
     "yjs-best-practices": {
-      "source": "liveblocks/skills",
-      "sourceType": "github",
+      "computedHash": "a014fe8870c16e4cb10a38acf40ac730a4bd94f61235498c1269b476274d875b",
       "skillPath": "skills/yjs-best-practices/SKILL.md",
-      "computedHash": "1b93ffc4d38cd8fe6fd653b96c854ac53d8f17f1e5566a556f76908a9f2b02ab"
+      "source": "liveblocks/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
