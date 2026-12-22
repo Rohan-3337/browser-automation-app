@@ -14,6 +14,7 @@ import {
 import { WorkflowNav } from "@/features/workflows/components/workflow-nav"
 import { listWorkflows } from "@/features/workflows/data"
 import { createWorkflowAction } from "@/features/workflows/actions"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export async function AppSidebar() {
   const { orgId } = await auth()
@@ -51,18 +52,26 @@ export async function AppSidebar() {
         <WorkflowNav workflows={workflows} onCreateWorkflow={createWorkflowAction} />
       </SidebarContent>
 
-      <SidebarFooter>
-        <div className="group-data-[collapsible=icon]:hidden">
-          <UserButton
-            appearance={{
-              elements: {
-                avatarBox: "size-8",
-                userButtonPopoverCard: "w-64",
-              },
-            }}
-          />
+      <SidebarFooter className="gap-0 p-2 group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:items-center">
+        <div className="flex w-full flex-col gap-1.5 px-2 group-data-[collapsible=icon]:hidden">
+          <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+            Appearance
+          </span>
+          <div className="flex items-center justify-between">
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "size-11",
+                  userButtonPopoverCard: "w-64",
+                  userButtonTrigger:
+                    "flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-sidebar-accent",
+                },
+              }}
+            />
+            <ThemeToggle />
+          </div>
         </div>
-        <div className="hidden flex-col gap-1 group-data-[collapsible=icon]:flex">
+        <div className="hidden flex-col gap-1 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:items-center">
           <SidebarMenuButton size="default" tooltip="User Profile">
             <User className="h-4 w-4" />
           </SidebarMenuButton>
